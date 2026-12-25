@@ -1,1 +1,71 @@
+// Pin Definitions
+const int trigPin = 9;
+const int echoPin = 10;
 
+const int led25 = 2;
+const int led50 = 3;
+const int led75 = 4;
+const int led100 = 5;
+const int buzzer = 6;
+
+// Tank Dimensions (Adjust these to match your actual tank)
+const float TANK_HEIGHT_CM = 100.0; // Total usable water height (from bottom to overflow)
+const float SENSOR_GAP_CM  = 20.0;  // Distance from sensor face to max (100%) water level
+
+void setup() {
+  Serial.begin(9600);
+
+  pinMode(trigPin, OUTPUT);
+  pinMode(echoPin, INPUT);
+
+  pinMode(led25, OUTPUT);
+  pinMode(led50, OUTPUT);
+  pinMode(led75, OUTPUT);
+  pinMode(led100, OUTPUT);
+  pinMode(buzzer, OUTPUT);
+}
+
+void loop() {
+  // 1. Trigger ultrasonic pulse
+  digitalWrite(trigPin, LOW);
+  delayMicroseconds(2);
+  digitalWrite(trigPin, HIGH);
+  delayMicroseconds(10);
+  digitalWrite(trigPin, LOW);
+
+  // 2. Measure echo duration and convert to distance (cm)
+  long duration = pulseIn(echoPin, HIGH);
+  float distanceFromSensor = (duration * 0.0343) / 2.0;
+
+  // 3. Calculate water depth and percentage
+  float emptySpace = distanceFromSensor - SENSOR_GAP_CM;
+  float waterLevel = TANK_HEIGHT_CM - emptySpace;
+
+  // Constrain values between 0% and 100%
+  int percentage = (waterLevel / TANK_HEIGHT_CM) * 100;
+  percentage = constrain(percentage, 0, 100);
+
+  // Print to Serial Monitor
+  Serial.print("Distance: ");
+  Serial.print(distanceFromSensor);
+  Serial.print(" cm | Water Level: ");
+  Serial.print(percentage);
+  Serial.println("%");
+
+  // 4. Control LEDs and Buzzer based on percentage
+  digitalWrite(led25,  percentage >= 25 ? HIGH : LOW);
+  digitalWrite(led50,  percentage >= 50 ? HIGH : LOW);
+  digitalWrite(led75,  percentage >= 75 ? HIGH : LOW);
+  digitalWrite(led100, percentage >= 95 ? HIGH : LOW);
+
+  // Sound buzzer when tank reaches >= 95% (Full)
+  if (percentage >= 95) {
+    digitalWrite(buzzer, HIGH);
+    delay(300);
+    digitalWrite(buzzer, LOW);
+  } else {
+    digitalWrite(buzzer, LOW);
+  }
+
+  delay(500); // Update every 0.5 seconds
+}
