@@ -1,0 +1,1 @@
+A water level indicator is an electronic device or system used to monitor and display the amount of water inside a storage tank, sump, or reservoir. It alerts users when the water reaches critical low or high levels—preventing overflow, dry-running of pumps, and unexpected water shortages.
